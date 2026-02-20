@@ -34,6 +34,7 @@ class EnvKeys(ABC):
     REDIS_PORT: Final = int(_get_optional("REDIS_PORT", "6379"))
     REDIS_DB: Final = int(_get_optional("REDIS_DB", "0"))
     REDIS_PASSWORD: Final = _get_optional("REDIS_PASSWORD", "")
+    REDIS_SSL: Final = _get_optional("REDIS_SSL", "false").lower() == "true"
 
     # Payments
     TELEGRAM_PROVIDER_TOKEN: Final = _get_optional("TELEGRAM_PROVIDER_TOKEN", "")

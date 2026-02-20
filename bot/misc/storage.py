@@ -52,6 +52,7 @@ def get_redis_storage() -> Optional[RedisStorage]:
             port=EnvKeys.REDIS_PORT,
             db=EnvKeys.REDIS_DB,
             password=EnvKeys.REDIS_PASSWORD,
+            ssl=EnvKeys.REDIS_SSL,
             decode_responses=False,
             socket_connect_timeout=5,
             socket_timeout=5,

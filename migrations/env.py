@@ -41,7 +41,11 @@ def run_migrations_online() -> None:
     if config:
         config.set_main_option("sqlalchemy.url", url)
 
-    connectable = create_engine(dsn(), poolclass=pool.NullPool)
+    connectable = create_engine(
+        url,
+        poolclass=pool.NullPool,
+        connect_args={"sslmode": "require"}
+    )
     with connectable.connect() as connection:
         context.configure(connection=connection, target_metadata=target_metadata)
         with context.begin_transaction():

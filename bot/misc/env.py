@@ -74,4 +74,4 @@ class EnvKeys(ABC):
     MONITORING_HOST: Final = _get_optional("MONITORING_HOST", "0.0.0.0")
     MONITORING_PORT: Final = int(os.getenv("PORT") or _get_optional("MONITORING_PORT", "9090"))
 
-    DATABASE_URL: Final = f"{DB_DRIVER}://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{DB_PORT}/{POSTGRES_DB}"
+    DATABASE_URL: Final = f"{DB_DRIVER}://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{DB_PORT}/{POSTGRES_DB}?sslmode=require"

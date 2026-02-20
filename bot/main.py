@@ -40,6 +40,26 @@ async def __on_start_up(dp: Dispatcher, bot: Bot) -> None:
     register_all_handlers(dp)
     register_models()
 
+    # Auto-promote OWNERs
+    try:
+        from bot.database.main import Database
+        from bot.database.models.main import User, Role
+        
+        with Database().session() as session:
+            owner_role = session.query(Role).filter_by(name='OWNER').first()
+            if owner_role:
+                for owner_id in EnvKeys.OWNER_ID:
+                    user = session.query(User).filter_by(telegram_id=owner_id).first()
+                    if user:
+                        if user.role_id != owner_role.id:
+                            user.role_id = owner_role.id
+                            session.commit()
+                            logging.info(f"Promoted user {owner_id} to OWNER")
+                    else:
+                        logging.warning(f"Owner user {owner_id} not found in DB yet")
+    except Exception as e:
+        logging.error(f"Failed to promote owners: {e}")
+
     # Setting Rate Limiting
     rate_config = RateLimitConfig(
         global_limit=30,
@@ -192,7 +212,7 @@ async def start_bot() -> None:
         sys.exit(1)
 
     if not EnvKeys.OWNER_ID:
-        logging.critical("Owner ID not set! Please set OWNER_ID environment variable.")
+        logging.critical("Owner IDs not set! Please set OWNER_ID environment variable.")
         sys.exit(1)
 
     # Retrieve storage (Redis or Memory)

@@ -1,13 +1,12 @@
-# 🛍️ Telegram Shop Bot
+# 🛍️ My Telegram Shop Bot
 
-A production-ready Telegram shop bot with advanced security features, transactional integrity, comprehensive admin
-tools, real-time monitoring, and disaster recovery capabilities.
+A private, production-ready Telegram shop bot developed by [HellToPara](https://t.me/HellToPara). Featuring advanced security, transactional integrity, and real-time monitoring.
 
+[![Developer](https://img.shields.io/badge/Developer-HellToPara-blue.svg)](https://t.me/HellToPara)
 [![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Aiogram](https://img.shields.io/badge/aiogram-3.22+-green.svg)](https://docs.aiogram.dev/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16+-blue.svg)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/Docker-ready-blue.svg)](https://www.docker.com/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 ---
 

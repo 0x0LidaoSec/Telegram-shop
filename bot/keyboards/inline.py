@@ -145,9 +145,10 @@ def get_payment_choice() -> InlineKeyboardMarkup:
     """
     return simple_buttons(
         [
-            (localize("btn.pay.crypto"), "pay_cryptopay"),
-            (localize("btn.pay.stars"), "pay_stars"),
-            (localize("btn.pay.tg"), "pay_fiat"),
+            ("💎 CryptoPay", "pay_cryptopay"),
+            ("₿ BTC", "pay_btc"),
+            ("Ξ ETH", "pay_eth"),
+            ("Ł LTC", "pay_ltc"),
             (localize("btn.back"), "replenish_balance"),
         ],
         per_row=1,

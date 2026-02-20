@@ -19,7 +19,7 @@ class EnvKeys(ABC):
 
     # Telegram
     TOKEN: Final = _get_required('TOKEN')
-    OWNER_ID: Final = int(_get_required('OWNER_ID'))
+    OWNER_ID: Final = [int(x.strip()) for x in _get_required('OWNER_ID').split(',') if x.strip()]
 
     # Database
     POSTGRES_DB: Final = _get_required("POSTGRES_DB")
@@ -44,6 +44,18 @@ class EnvKeys(ABC):
     PAYMENT_TIME: Final = int(_get_optional("PAYMENT_TIME", "1800"))
     MIN_AMOUNT: Final = int(_get_optional("MIN_AMOUNT", "20"))
     MAX_AMOUNT: Final = int(_get_optional("MAX_AMOUNT", "10000"))
+    
+    # Crypto Configuration
+    CRYPTO_BTC_ADDRESS: Final = _get_optional("CRYPTO_BTC_ADDRESS", "")
+    CRYPTO_ETH_ADDRESS: Final = _get_optional("CRYPTO_ETH_ADDRESS", "")
+    CRYPTO_LTC_ADDRESS: Final = _get_optional("CRYPTO_LTC_ADDRESS", "")
+    
+    # Blockchain Validation
+    ETHERSCAN_API_KEY: Final = _get_optional("ETHERSCAN_API_KEY", "")
+    BTC_MIN_CONFIRMATIONS: Final = int(_get_optional("BTC_MIN_CONFIRMATIONS", "1"))
+    ETH_MIN_CONFIRMATIONS: Final = int(_get_optional("ETH_MIN_CONFIRMATIONS", "12"))
+    LTC_MIN_CONFIRMATIONS: Final = int(_get_optional("LTC_MIN_CONFIRMATIONS", "1"))
+    MIN_DEPOSIT_AMOUNT: Final = int(_get_optional("MIN_DEPOSIT_AMOUNT", "5"))
 
     # Links / UI
     CHANNEL_URL: Final = _get_optional("CHANNEL_URL", "")
@@ -59,7 +71,7 @@ class EnvKeys(ABC):
     DEBUG: Final = _get_optional("DEBUG", "false")
 
     # Monitoring
-    MONITORING_HOST: Final = _get_optional("MONITORING_HOST", "localhost")
-    MONITORING_PORT: Final = int(_get_optional("MONITORING_PORT", "9090"))
+    MONITORING_HOST: Final = _get_optional("MONITORING_HOST", "0.0.0.0")
+    MONITORING_PORT: Final = int(os.getenv("PORT") or _get_optional("MONITORING_PORT", "9090"))
 
     DATABASE_URL: Final = f"{DB_DRIVER}://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{DB_PORT}/{POSTGRES_DB}"

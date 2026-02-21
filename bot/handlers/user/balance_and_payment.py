@@ -574,7 +574,7 @@ async def buy_item_callback_handler(call: CallbackQuery, state: FSMContext):
                 currency=EnvKeys.PAY_CURRENCY
             ),
             parse_mode='HTML',
-            reply_markup=back(f'item_{purchase_request.item_name}')
+            reply_markup=back(f'itm:{purchase_request.item_name}')
         )
 
         # Secure logging

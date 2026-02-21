@@ -181,10 +181,6 @@ async def item_info_callback_handler(call: CallbackQuery, state: FSMContext):
         await call.answer(localize("shop.item.not_found"), show_alert=True)
         return
 
-    # If couldn't extract category from callback, get it from item info
-    if not category:
-        category = item_info_data.get('category_name', '')
-
     quantity = await select_item_values_amount_cached(item_name)
 
     quantity_line = (

@@ -11,7 +11,8 @@ from bot.database.methods import (
 )
 from bot.keyboards import item_info, back, lazy_paginated_keyboard
 from bot.i18n import localize
-from bot.misc import EnvKeys, LazyPaginator
+from bot.logger_mesh import logger
+from bot.misc import EnvKeys, LazyPaginator, sanitize_html
 from bot.states import ShopStates
 
 router = Router()
@@ -181,6 +182,10 @@ async def item_info_callback_handler(call: CallbackQuery, state: FSMContext):
         await call.answer(localize("shop.item.not_found"), show_alert=True)
         return
 
+    # Update current category in state
+    if item_info_data.get('category_name'):
+        await state.update_data(current_category=item_info_data['category_name'])
+
     quantity = await select_item_values_amount_cached(item_name)
 
     quantity_line = (
@@ -191,25 +196,24 @@ async def item_info_callback_handler(call: CallbackQuery, state: FSMContext):
 
     markup = item_info(item_name, back_data)
 
-    # Generate CSRF token for buy action
-    from bot.main import security_middleware
-    if security_middleware:
-        csrf_token = security_middleware.generate_token(call.from_user.id, f"buy_{item_name}")
-        await state.update_data(csrf_token=csrf_token, csrf_item=item_name)
+    # Sanitize description to prevent HTML parsing errors
+    description = sanitize_html(item_info_data.get("description", ""))
 
     try:
         await call.message.edit_text(
             "\n".join([
                 localize("shop.item.title", name=item_name),
-                localize("shop.item.description", description=item_info_data["description"]),
+                localize("shop.item.description", description=description),
                 localize("shop.item.price", amount=item_info_data["price"], currency=EnvKeys.PAY_CURRENCY),
                 quantity_line,
             ]),
             reply_markup=markup,
+            parse_mode='HTML'
         )
     except TelegramBadRequest as e:
         if "message is not modified" not in str(e):
-            raise
+            logger.error(f"Failed to edit item info: {e}")
+            await call.answer(localize("errors.something_wrong"), show_alert=True)
 
 
 @router.callback_query(F.data == "bought_items")

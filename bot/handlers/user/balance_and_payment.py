@@ -545,7 +545,7 @@ async def buy_item_callback_handler(call: CallbackQuery, state: FSMContext):
 
             await call.message.edit_text(
                 error_text,
-                reply_markup=back(f'item_{purchase_request.item_name}')
+                reply_markup=back(f'itm:{purchase_request.item_name}')
             )
 
             if message not in error_messages:

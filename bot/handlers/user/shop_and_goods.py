@@ -196,6 +196,12 @@ async def item_info_callback_handler(call: CallbackQuery, state: FSMContext):
 
     markup = item_info(item_name, back_data)
 
+    # Generate CSRF token for buy action
+    from bot.main import security_middleware
+    if security_middleware:
+        csrf_token = security_middleware.generate_token(call.from_user.id, f"buy_{item_name}")
+        await state.update_data(csrf_token=csrf_token, csrf_item=item_name)
+
     # Sanitize description to prevent HTML parsing errors
     description = sanitize_html(item_info_data.get("description", ""))
 

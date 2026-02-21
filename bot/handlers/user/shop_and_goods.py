@@ -29,10 +29,10 @@ async def shop_callback_handler(call: CallbackQuery, state: FSMContext):
     markup = await lazy_paginated_keyboard(
         paginator=paginator,
         item_text=lambda cat: cat,
-        item_callback=lambda cat: f"category_{cat}_categories-page_0",  # Include page info
+        item_callback=lambda cat: f"cat:{cat}",
         page=0,
         back_cb="back_to_menu",
-        nav_cb_prefix="categories-page_",
+        nav_cb_prefix="c-pg:",
     )
 
     await call.message.edit_text(localize("shop.categories.title"), reply_markup=markup)
@@ -42,12 +42,12 @@ async def shop_callback_handler(call: CallbackQuery, state: FSMContext):
     await state.set_state(ShopStates.viewing_categories)
 
 
-@router.callback_query(F.data.startswith('categories-page_'))
+@router.callback_query(F.data.startswith('c-pg:'))
 async def navigate_categories(call: CallbackQuery, state: FSMContext):
     """
     Pagination across shop categories with cache.
     """
-    parts = call.data.split('_', 1)
+    parts = call.data.split(':', 1)
     page = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else 0
 
     # Get saved state
@@ -64,33 +64,32 @@ async def navigate_categories(call: CallbackQuery, state: FSMContext):
     markup = await lazy_paginated_keyboard(
         paginator=paginator,
         item_text=lambda cat: cat,
-        item_callback=lambda cat: f"category_{cat}_categories-page_{page}",  # Pass current page
+        item_callback=lambda cat: f"cat:{cat}",
         page=page,
         back_cb="back_to_menu",
-        nav_cb_prefix="categories-page_"
+        nav_cb_prefix="c-pg:"
     )
 
     await call.message.edit_text(localize('shop.categories.title'), reply_markup=markup)
 
     # Update state
-    await state.update_data(categories_paginator=paginator.get_state())
+    await state.update_data(
+        categories_paginator=paginator.get_state(),
+        categories_last_viewed_page=page
+    )
 
 
-@router.callback_query(F.data.startswith('category_'))
+@router.callback_query(F.data.startswith('cat:'))
 async def items_list_callback_handler(call: CallbackQuery, state: FSMContext):
     """
     Show items of selected category.
-    Extract category name and return page from callback_data.
     """
-    # Parse callback data: category_{name}_categories-page_{page}
-    callback_data = call.data[9:]  # Remove 'category_'
-
-    if '_categories-page_' in callback_data:
-        category_name, back_data = callback_data.rsplit('_categories-page_', 1)
-        back_data = f"categories-page_{back_data}"
-    else:
-        category_name = callback_data
-        back_data = "shop"
+    category_name = call.data[4:]  # Remove 'cat:'
+    
+    # Get current categories page for back button
+    data = await state.get_data()
+    categories_page = data.get('categories_last_viewed_page', 0)
+    back_data = f"c-pg:{categories_page}"
 
     # Create paginator for items in category
     from bot.database.methods.lazy_queries import query_items_in_category
@@ -102,10 +101,10 @@ async def items_list_callback_handler(call: CallbackQuery, state: FSMContext):
     markup = await lazy_paginated_keyboard(
         paginator=paginator,
         item_text=lambda item: item,
-        item_callback=lambda item: f"item_{item}_{category_name}_goods-page_{category_name}_0",
+        item_callback=lambda item: f"itm:{item}",
         page=0,
-        back_cb=back_data,  # Use the saved page
-        nav_cb_prefix=f"goods-page_{category_name}_",
+        back_cb=back_data,
+        nav_cb_prefix="g-pg:",
     )
 
     await call.message.edit_text(localize("shop.goods.choose"), reply_markup=markup)
@@ -118,25 +117,26 @@ async def items_list_callback_handler(call: CallbackQuery, state: FSMContext):
     await state.set_state(ShopStates.viewing_goods)
 
 
-@router.callback_query(F.data.startswith('goods-page_'), ShopStates.viewing_goods)
+@router.callback_query(F.data.startswith('g-pg:'), ShopStates.viewing_goods)
 async def navigate_goods(call: CallbackQuery, state: FSMContext):
     """
     Pagination for items inside selected category.
-    Format: goods-page_{category}_{page}
+    Format: g-pg:{page}
     """
-    prefix = "goods-page_"
-    tail = call.data[len(prefix):]
-    category_name, current_index = tail.rsplit("_", 1)
-    current_index = int(current_index)
+    current_index = int(call.data[5:])
 
     # Get saved state
     data = await state.get_data()
     paginator_state = data.get('goods_paginator')
+    category_name = data.get('current_category')
+    
+    if not category_name:
+        await call.answer(localize("shop.item.not_found"), show_alert=True)
+        return
 
     # Determine back button target
-    # Try to get from state if we came from categories
     categories_page = data.get('categories_last_viewed_page', 0)
-    back_data = f"categories-page_{categories_page}"
+    back_data = f"c-pg:{categories_page}"
 
     # Create paginator
     from bot.database.methods.lazy_queries import query_items_in_category
@@ -148,10 +148,10 @@ async def navigate_goods(call: CallbackQuery, state: FSMContext):
     markup = await lazy_paginated_keyboard(
         paginator=paginator,
         item_text=lambda item: item,
-        item_callback=lambda item: f"item_{item}_{category_name}_goods-page_{category_name}_{current_index}",
+        item_callback=lambda item: f"itm:{item}",
         page=current_index,
         back_cb=back_data,
-        nav_cb_prefix=f"goods-page_{category_name}_",
+        nav_cb_prefix="g-pg:",
     )
 
     await call.message.edit_text(localize("shop.goods.choose"), reply_markup=markup)
@@ -160,31 +160,21 @@ async def navigate_goods(call: CallbackQuery, state: FSMContext):
     await state.update_data(goods_paginator=paginator.get_state())
 
 
-@router.callback_query(F.data.startswith('item_'))
+@router.callback_query(F.data.startswith('itm:'))
 async def item_info_callback_handler(call: CallbackQuery, state: FSMContext):
     """
     Show detailed information about the item.
-    Format: item_{name}_{category}_goods-page_{category}_{page}
     """
-    # Parse callback data
-    callback_data = call.data[5:]  # Remove 'item_'
-
-    # Extract item name, category and back data
-    if '_goods-page_' in callback_data:
-        # Split by the last occurrence of _goods-page_
-        item_and_cat, back_page_data = callback_data.rsplit('_goods-page_', 1)
-        # Now split item_and_cat to get item name and category
-        parts = item_and_cat.rsplit('_', 1)
-        if len(parts) == 2:
-            item_name, category = parts
-        else:
-            item_name = item_and_cat
-            category = ""
-        back_data = f"goods-page_{back_page_data}"
+    item_name = call.data[4:]  # Remove 'itm:'
+    data = await state.get_data()
+    
+    # Check if we have paginator state to build back button
+    goods_paginator = data.get('goods_paginator')
+    if goods_paginator:
+        current_page = goods_paginator.get('current_page', 0)
+        back_data = f"g-pg:{current_page}"
     else:
-        item_name = callback_data
         back_data = "shop"
-        category = ""
 
     item_info_data = await get_item_info_cached(item_name)
     if not item_info_data:

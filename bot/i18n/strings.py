@@ -4,8 +4,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "ru": {
         # === Common Buttons ===
         "btn.shop": "🏪 Магазин",
-        "btn.rules": "📜 Правила",
-        "btn.profile": "👤 Профиль",
+        "btn.rules": "📖 Гид по покупке",
+        "btn.profile": "💰 Пополнение / Баланс",
         "btn.support": "🆘 Поддержка",
         "btn.channel": "ℹ Новостной канал",
         "btn.admin_menu": "🎛 Панель администратора",
@@ -36,6 +36,28 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "menu.title": "⛩️ Основное меню",
         "profile.caption": "👤 <b>Профиль</b> — <a href='tg://user?id={id}'>{name}</a>",
         "rules.not_set": "❌ Правила не были добавлены",
+
+        # === Shopping Guide ===
+        "guide.title": "📖 <b>Гид по покупке</b>",
+        "guide.content": (
+            "📖 <b>Гид по покупке</b>\n"
+            "━━━━━━━━━━━━━━━━━━━━━\n\n"
+            "<b>1️⃣ Просмотр товаров</b>\n"
+            "Нажмите 🏪 <b>Магазин</b> → выберите категорию → выберите товар.\n\n"
+            "<b>2️⃣ Пополнение баланса</b>\n"
+            "Нажмите 💰 <b>Пополнение / Баланс</b> → 💳 Пополнить баланс → введите сумму → выберите метод оплаты.\n\n"
+            "<b>3️⃣ Методы оплаты</b>\n"
+            "💎 <b>CryptoPay</b> — USDT, TON, BTC (мгновенно)\n"
+            "⭐ <b>Telegram Stars</b> — оплата звёздами\n"
+            "₿ <b>BTC / ETH / LTC</b> — прямые крипто-переводы\n\n"
+            "<b>4️⃣ Покупка товара</b>\n"
+            "На странице товара нажмите 🛒 <b>Купить</b>. Стоимость спишется с баланса, а товар появится мгновенно.\n\n"
+            "<b>5️⃣ Мои покупки</b>\n"
+            "Нажмите 💰 <b>Пополнение / Баланс</b> → 🎁 Купленные товары, чтобы просмотреть историю.\n\n"
+            "━━━━━━━━━━━━━━━━━━━━━\n"
+            "🆘 Нужна помощь? Нажмите <b>Поддержка</b> в главном меню."
+        ),
+        "btn.rules_legacy": "Правила",
 
         # === Subscription Flow ===
         "subscribe.prompt": "Для начала подпишитесь на новостной канал",
@@ -361,8 +383,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
     "en": {
         # === Common Buttons ===
         "btn.shop": "🏪 Shop",
-        "btn.rules": "📜 Rules",
-        "btn.profile": "👤 Profile",
+        "btn.rules": "📖 Shopping Guide",
+        "btn.profile": "💰 Top Up / Balance",
         "btn.support": "🆘 Support",
         "btn.channel": "ℹ News channel",
         "btn.admin_menu": "🎛 Admin panel",
@@ -393,6 +415,28 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "menu.title": "⛩️ Main menu",
         "profile.caption": "👤 <b>Profile</b> — <a href='tg://user?id={id}'>{name}</a>",
         "rules.not_set": "❌ Rules have not been added",
+
+        # === Shopping Guide ===
+        "guide.title": "📖 <b>Shopping Guide</b>",
+        "guide.content": (
+            "📖 <b>Shopping Guide</b>\n"
+            "━━━━━━━━━━━━━━━━━━━━━\n\n"
+            "<b>1️⃣ Browse Products</b>\n"
+            "Tap 🏪 <b>Shop</b> → pick a category → choose a product to see details.\n\n"
+            "<b>2️⃣ Top Up Your Balance</b>\n"
+            "Tap 💰 <b>Top Up / Balance</b> → 💳 Top up your balance → enter amount → choose payment method.\n\n"
+            "<b>3️⃣ Payment Methods</b>\n"
+            "💎 <b>CryptoPay</b> — USDT, TON, BTC (instant)\n"
+            "⭐ <b>Telegram Stars</b> — pay with Stars\n"
+            "₿ <b>BTC / ETH / LTC</b> — direct crypto transfers\n\n"
+            "<b>4️⃣ Buy a Product</b>\n"
+            "On the product page, tap 🛒 <b>Buy</b>. The price is deducted from your balance and the product is delivered instantly.\n\n"
+            "<b>5️⃣ View Your Purchases</b>\n"
+            "Tap 💰 <b>Top Up / Balance</b> → 🎁 Purchased goods to see your history.\n\n"
+            "━━━━━━━━━━━━━━━━━━━━━\n"
+            "🆘 Need help? Tap <b>Support</b> on the main menu."
+        ),
+        "btn.rules_legacy": "Rules",
 
         # === Profile ===
         "btn.replenish": "💳 Top up your balance",

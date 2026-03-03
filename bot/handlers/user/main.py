@@ -108,13 +108,21 @@ async def back_to_menu_callback_handler(call: CallbackQuery, state: FSMContext):
 @router.callback_query(F.data == "rules")
 async def rules_callback_handler(call: CallbackQuery, state: FSMContext):
     """
-    Show rules text if provided in ENV.
+    Show the Shopping Guide with payment instructions.
+    Appends custom rules from ENV if set.
     """
+    guide_text = localize("guide.content")
+
+    # Append custom rules from ENV if available
     rules_data = EnvKeys.RULES
     if rules_data:
-        await call.message.edit_text(rules_data, reply_markup=back("back_to_menu"))
-    else:
-        await call.answer(localize("rules.not_set"))
+        guide_text += f"\n\n━━━━━━━━━━━━━━━━━━━━━\n📜 <b>{localize('btn.rules_legacy')}</b>\n{rules_data}"
+
+    await call.message.edit_text(
+        guide_text,
+        reply_markup=back("back_to_menu"),
+        parse_mode='HTML'
+    )
     await state.clear()
 
 

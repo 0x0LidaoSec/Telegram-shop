@@ -185,8 +185,11 @@ async def process_replenish_balance(call: CallbackQuery, state: FSMContext):
                 await state.set_state(BalanceStates.waiting_tx_hash)
                 
             except Exception as e:
-                logger.error(f"Crypto calc error: {e}")
-                await call.answer("Error calculating price", show_alert=True)
+                logger.error(f"Crypto calc error for {symbol}: {e}")
+                await call.answer(
+                    localize("payments.crypto.price_error"),
+                    show_alert=True
+                )
 
         elif call.data == "pay_stars":
              # ... existing stars logic ...

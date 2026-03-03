@@ -22,6 +22,7 @@ class RateLimitConfig:
         'payment': (10, 60),  # 10 times a minute
         'shop_view': (60, 60),  # 60 times per minute
         'buy_item': (5, 60),  # 5 buys a minute
+        'top_up': (5, 300),  # 5 top-ups in 5 minutes
     })
 
     # Temporary ban after exceeding
@@ -129,13 +130,15 @@ class RateLimitMiddleware(BaseMiddleware):
         self.config = config or RateLimitConfig()
         self.limiter = RateLimiter(self.config)
         self.action_mapping = {
-            # Callback data -> action name
+            # Callback data -> action name (updated with new shortened prefixes)
             'replenish_balance': 'top_up',
             'pay_': 'payment',
             'buy_': 'buy_item',
             'shop': 'shop_view',
-            'category_': 'shop_view',
-            'item_': 'shop_view',
+            'cat:': 'shop_view',
+            'itm:': 'shop_view',
+            'c-pg:': 'shop_view',
+            'g-pg:': 'shop_view',
         }
         # Cache for admin role checks
         self.admin_cache: dict[int, tuple[int, float]] = {}

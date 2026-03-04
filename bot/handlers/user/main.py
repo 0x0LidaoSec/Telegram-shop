@@ -70,7 +70,15 @@ async def start(message: Message, state: FSMContext):
         logger.warning(f"Channel subscription check failed for user {user_id}: {e}")
 
     markup = main_menu(role=role_data, channel=channel_username, helper=EnvKeys.HELPER_ID)
-    await message.answer(localize("menu.title"), reply_markup=markup)
+    try:
+        await message.answer(localize("menu.title"), reply_markup=markup)
+    except TelegramBadRequest as e:
+        if "BUTTON_USER_INVALID" in str(e):
+            logger.warning(f"HELPER_ID is invalid, rendering menu without Support button")
+            markup = main_menu(role=role_data, channel=channel_username, helper=None)
+            await message.answer(localize("menu.title"), reply_markup=markup)
+        else:
+            raise
     await message.delete()
     await state.clear()
 
@@ -101,7 +109,15 @@ async def back_to_menu_callback_handler(call: CallbackQuery, state: FSMContext):
                        ) or None
 
     markup = main_menu(role=role_id, channel=channel_username, helper=EnvKeys.HELPER_ID)
-    await call.message.edit_text(localize("menu.title"), reply_markup=markup)
+    try:
+        await call.message.edit_text(localize("menu.title"), reply_markup=markup)
+    except TelegramBadRequest as e:
+        if "BUTTON_USER_INVALID" in str(e):
+            logger.warning(f"HELPER_ID is invalid, rendering menu without Support button")
+            markup = main_menu(role=role_id, channel=channel_username, helper=None)
+            await call.message.edit_text(localize("menu.title"), reply_markup=markup)
+        else:
+            raise
     await state.clear()
 
 

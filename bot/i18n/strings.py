@@ -7,7 +7,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "btn.rules": "📖 Гид по покупке",
         "btn.profile": "💰 Пополнение / Баланс",
         "btn.support": "🆘 Поддержка",
-        "btn.channel": "ℹ Новостной канал",
+        "btn.channel": "📢 Объявления и отзывы",
         "btn.admin_menu": "🎛 Панель администратора",
         "btn.back": "⬅️ Назад",
         "btn.to_menu": "🏠 В меню",
@@ -346,6 +346,15 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "shop.out_of_stock": "❌ Товара нет в наличии",
         "shop.purchase.success": "✅ Товар куплен. <b>Баланс</b>: <i>{balance}</i> {currency}\n\n{value}",
         "shop.purchase.processing": "⏳ Обрабатываем покупку...",
+        "shop.purchase.admin_notify": (
+            "📢 <b>Новая покупка!</b>\n"
+            "━━━━━━━━━━━━━━━\n"
+            "👤 <b>Пользователь</b>: <a href='tg://user?id={user_id}'>{user_name}</a> (<code>{user_id}</code>)\n"
+            "🏷️ <b>Товар</b>: <code>{item_name}</code>\n"
+            "💵 <b>Цена</b>: {price} {currency}\n"
+            "💳 <b>Остаток</b>: {balance} {currency}\n"
+            "🧻 <b>ID</b>: <code>{unique_id}</code>"
+        ),
         "shop.purchase.fail.user_not_found": "❌ Пользователь не найден в системе",
         "shop.purchase.fail.general": "❌ Ошибка при покупке: {message}",
 
@@ -387,7 +396,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "btn.rules": "📖 Shopping Guide",
         "btn.profile": "💰 Top Up / Balance",
         "btn.support": "🆘 Support",
-        "btn.channel": "ℹ News channel",
+        "btn.channel": "📢 Announcements & Vouches",
         "btn.admin_menu": "🎛 Admin panel",
         "btn.back": "⬅️ Back",
         "btn.to_menu": "🏠 Menu",
@@ -726,6 +735,15 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "shop.out_of_stock": "❌ Item is out of stock",
         "shop.purchase.success": "✅ Item purchased. <b>Balance</b>: <i>{balance}</i> {currency}\n\n{value}",
         "shop.purchase.processing": "⏳ Processing the purchase...",
+        "shop.purchase.admin_notify": (
+            "📢 <b>New Purchase!</b>\n"
+            "━━━━━━━━━━━━━━━\n"
+            "👤 <b>User</b>: <a href='tg://user?id={user_id}'>{user_name}</a> (<code>{user_id}</code>)\n"
+            "🏷️ <b>Item</b>: <code>{item_name}</code>\n"
+            "💵 <b>Price</b>: {price} {currency}\n"
+            "💳 <b>Remaining</b>: {balance} {currency}\n"
+            "🧻 <b>ID</b>: <code>{unique_id}</code>"
+        ),
         "shop.purchase.fail.user_not_found": "❌ User not found in the system",
         "shop.purchase.fail.general": "❌ Purchase error: {message}",
 

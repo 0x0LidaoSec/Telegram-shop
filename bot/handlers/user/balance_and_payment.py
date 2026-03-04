@@ -580,17 +580,42 @@ async def buy_item_callback_handler(call: CallbackQuery, state: FSMContext):
             reply_markup=back(f'itm:{purchase_request.item_name}')
         )
 
-        # Secure logging
+        # Secure logging + admin notification
         try:
             user_info = await call.bot.get_chat(user_id)
+            user_name = user_info.first_name[:50] if user_info.first_name else str(user_id)
+
             audit_logger.info(
-                f"User {user_id} ({user_info.first_name[:50]}) "
+                f"User {user_id} ({user_name}) "
                 f"bought item: {purchase_request.item_name[:100]} "
                 f"for {purchase_data['price']} {EnvKeys.PAY_CURRENCY} "
                 f"(unique_id: {purchase_data['unique_id']})"
             )
+
+            # Notify all admins/owners via DM
+            notify_text = localize(
+                'shop.purchase.admin_notify',
+                user_id=user_id,
+                user_name=user_name,
+                item_name=purchase_request.item_name,
+                price=purchase_data['price'],
+                balance=purchase_data['new_balance'],
+                currency=EnvKeys.PAY_CURRENCY,
+                unique_id=purchase_data['unique_id']
+            )
+
+            for owner_id in EnvKeys.OWNER_ID:
+                try:
+                    await call.bot.send_message(
+                        chat_id=owner_id,
+                        text=notify_text,
+                        parse_mode='HTML'
+                    )
+                except Exception:
+                    pass  # Don't fail purchase if admin notification fails
+
         except Exception as e:
-            audit_logger.error(f"Failed to log purchase: {e}")
+            audit_logger.error(f"Failed to log/notify purchase: {e}")
 
     except Exception as e:
         logger.error(f"Critical error in purchase handler: {e}")

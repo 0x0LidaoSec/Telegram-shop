@@ -5,6 +5,7 @@ from random import randint
 from bot.database.models import User, ItemValues, Goods, BoughtGoods, Payments, Operations
 from bot.database import Database
 from bot.misc import EnvKeys
+from bot.logger_mesh import logger
 
 
 def buy_item_transaction(telegram_id: int, item_name: str) -> tuple[bool, str, dict | None]:
@@ -14,10 +15,7 @@ def buy_item_transaction(telegram_id: int, item_name: str) -> tuple[bool, str, d
     """
     with Database().session() as s:
         try:
-            # Starting the transaction
-            s.begin()
-
-            # 1. Block the user to check the balance
+            # 1. Lock the user to check balance
             user = s.query(User).filter(
                 User.telegram_id == telegram_id
             ).with_for_update().one_or_none()
@@ -26,7 +24,7 @@ def buy_item_transaction(telegram_id: int, item_name: str) -> tuple[bool, str, d
                 s.rollback()
                 return False, "user_not_found", None
 
-            # 2. Get information about the product
+            # 2. Get product info
             goods = s.query(Goods).filter(
                 Goods.name == item_name
             ).with_for_update().one_or_none()
@@ -37,12 +35,12 @@ def buy_item_transaction(telegram_id: int, item_name: str) -> tuple[bool, str, d
 
             price = Decimal(str(goods.price))
 
-            # 3. Checking the balance
+            # 3. Check balance
             if user.balance < price:
                 s.rollback()
                 return False, "insufficient_funds", None
 
-            # 4. receive and block the goods for purchase
+            # 4. Get and lock a stock item
             item_value = s.query(ItemValues).filter(
                 ItemValues.item_name == item_name
             ).with_for_update(skip_locked=True).first()
@@ -51,37 +49,45 @@ def buy_item_transaction(telegram_id: int, item_name: str) -> tuple[bool, str, d
                 s.rollback()
                 return False, "out_of_stock", None
 
-            # 5. If the product is not endless, we remove it
+            # 5. If not infinite, remove the stock item
             if not item_value.is_infinity:
                 s.delete(item_value)
 
-            # 6. Write off the balance
+            # 6. Deduct from balance
             user.balance -= price
 
-            # 7. Create a purchase record
+            # 7. Create purchase record
+            unique_id = randint(1_000_000_000, 9_999_999_999)
             bought_item = BoughtGoods(
                 name=item_name,
                 value=item_value.value,
                 price=price,
                 buyer_id=telegram_id,
                 bought_datetime=datetime.now(),
-                unique_id=str(randint(1_000_000_000, 9_999_999_999))
+                unique_id=unique_id
             )
             s.add(bought_item)
 
-            # 8. Commit the transaction
-            s.commit()
+            # 8. Flush to detect any DB errors before commit
+            s.flush()
 
+            logger.info(
+                f"Purchase recorded: user={telegram_id}, item={item_name}, "
+                f"price={price}, unique_id={unique_id}"
+            )
+
+            # Context manager will commit on exit
             return True, "success", {
                 "item_name": item_name,
                 "value": item_value.value,
                 "price": float(price),
                 "new_balance": float(user.balance),
-                "unique_id": bought_item.unique_id
+                "unique_id": str(unique_id)
             }
 
         except Exception as e:
             s.rollback()
+            logger.error(f"Purchase transaction error: {e}", exc_info=True)
             return False, f"transaction_error: {str(e)}", None
 
 
@@ -99,9 +105,7 @@ def process_payment_with_referral(
 
     with Database().session() as s:
         try:
-            s.begin()
-
-            # 1. Check the idempotency of the payment
+            # 1. Check idempotency
             existing_payment = s.query(Payments).filter(
                 Payments.provider == provider,
                 Payments.external_id == external_id
@@ -113,7 +117,7 @@ def process_payment_with_referral(
                     return False, "already_processed"
                 existing_payment.status = "succeeded"
             else:
-                # Create a new payment record
+                # Create new payment record
                 payment = Payments(
                     provider=provider,
                     external_id=external_id,
@@ -124,14 +128,14 @@ def process_payment_with_referral(
                 )
                 s.add(payment)
 
-            # 2. Update the user's balance
+            # 2. Update user balance
             user = s.query(User).filter(
                 User.telegram_id == user_id
             ).with_for_update().one()
 
             user.balance += amount
 
-            # 3. Create a transaction record
+            # 3. Create operation record
             operation = Operations(
                 user_id=user_id,
                 operation_value=amount,
@@ -139,12 +143,11 @@ def process_payment_with_referral(
             )
             s.add(operation)
 
-            # 4. Process the referral bonus
+            # 4. Process referral bonus
             if referral_percent > 0 and user.referral_id:
                 referral_amount = (Decimal(referral_percent) / Decimal(100)) * amount
 
                 if referral_amount > 0:
-                    # Update the referrer's balance
                     referrer = s.query(User).filter(
                         User.telegram_id == user.referral_id
                     ).with_for_update().one_or_none()
@@ -152,7 +155,6 @@ def process_payment_with_referral(
                     if referrer:
                         referrer.balance += referral_amount
 
-                        # Create a referral credit record
                         from bot.database.models import ReferralEarnings
                         earning = ReferralEarnings(
                             referrer_id=user.referral_id,
@@ -162,9 +164,18 @@ def process_payment_with_referral(
                         )
                         s.add(earning)
 
-            s.commit()
+            # Flush to detect errors before context manager commits
+            s.flush()
+
+            logger.info(
+                f"Payment recorded: user={user_id}, amount={amount}, "
+                f"provider={provider}, external_id={external_id}"
+            )
+
+            # Context manager will commit on exit
             return True, "success"
 
         except Exception as e:
             s.rollback()
+            logger.error(f"Payment transaction error: {e}", exc_info=True)
             return False, f"error: {str(e)}"
